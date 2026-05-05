@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Madesh Breezy TV</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body {margin:0;font-family:Arial;background:#f4f4f4;}
+
+header {
+background:#0a7d3b;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+nav {
+background:#111;
+padding:10px;
+text-align:center;
+}
+
+nav a {
+color:white;
+margin:10px;
+text-decoration:none;
+font-weight:bold;
+cursor:pointer;
+}
+
+.section {padding:20px;}
+
+.news-grid {
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+}
+
+.news-card {
+background:white;
+width:300px;
+margin:15px;
+border-radius:10px;
+overflow:hidden;
+box-shadow:0 2px 5px rgba(0,0,0,0.2);
+cursor:pointer;
+}
+
+.news-card img {
+width:100%;
+height:180px;
+object-fit:cover;
+}
+
+.news-content {padding:15px;}
+
+.admin {
+display:none;
+background:white;
+padding:20px;
+margin:20px;
+border-radius:10px;
+}
+
+input, textarea {
+width:100%;
+padding:10px;
+margin:10px 0;
+}
+
+button {
+background:#0a7d3b;
+color:white;
+padding:10px;
+border:none;
+width:100%;
+}
+
+.article-view {
+display:none;
+padding:20px;
+background:white;
+margin:20px;
+border-radius:10px;
+}
+
+.whatsapp {
+position:fixed;
+bottom:20px;
+right:20px;
+background:#25D366;
+color:white;
+padding:15px;
+border-radius:50%;
+text-decoration:none;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Madesh Breezy</h1>
+<p>Media • News • Education</p>
+</header>
+
+<nav>
+<a onclick="showHome()">Home</a>
+<a onclick="toggleAdmin()">Admin</a>
+</nav>
+
+<!-- NEWS SECTION -->
+<div class="section" id="homeSection">
+<h2>Latest News</h2>
+<div id="newsContainer" class="news-grid"></div>
+</div>
+
+<!-- ARTICLE VIEW -->
+<div id="articleView" class="article-view"></div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" class="admin">
+<h2>Post News</h2>
+
+<input id="title" placeholder="News Title">
+<textarea id="content" placeholder="Full Content"></textarea>
+<input id="image" placeholder="Image URL">
+
+<button onclick="publish()">Publish</button>
+</div>
+
+<a class="whatsapp" href="https://wa.me/254729900621">💬</a>
+
+<script>
+function toggleAdmin() {
+let admin = document.getElementById("adminPanel");
+admin.style.display = admin.style.display === "none" ? "block" : "none";
+}
+
+function showHome() {
+document.getElementById("articleView").style.display = "none";
+document.getElementById("homeSection").style.display = "block";
+}
+
+function publish() {
+let title = document.getElementById("title").value;
+let content = document.getElementById("content").value;
+let image = document.getElementById("image").value;
+
+let posts = JSON.parse(localStorage.getItem("posts")) || [];
+
+posts.unshift({title, content, image});
+
+localStorage.setItem("posts", JSON.stringify(posts));
+
+alert("Posted!");
+loadNews();
+}
+
+function loadNews() {
+let container = document.getElementById("newsContainer");
+container.innerHTML = "";
+
+let posts = JSON.parse(localStorage.getItem("posts")) || [];
+
+posts.forEach((post, index) => {
+container.innerHTML += `
+<div class="news-card" onclick="openArticle(${index})">
+<img src="${post.image || 'https://via.placeholder.com/300x180'}">
+<div class="news-content">
+<h3>${post.title}</h3>
+<p>${post.content.substring(0, 80)}...</p>
+</div>
+</div>
+`;
+});
+}
+
+function openArticle(index) {
+let posts = JSON.parse(localStorage.getItem("posts"));
+let post = posts[index];
+
+let view = document.getElementById("articleView");
+
+view.innerHTML = `
+<h2>${post.title}</h2>
+<img src="${post.image || 'https://via.placeholder.com/600'}" style="width:100%">
+<p>${post.content}</p>
+<button onclick="showHome()">← Back</button>
+`;
+
+document.getElementById("homeSection").style.display = "none";
+view.style.display = "block";
+}
+
+loadNews();
+</script>
+
+</body>
+</html>
